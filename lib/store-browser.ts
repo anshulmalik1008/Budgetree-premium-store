@@ -4,8 +4,8 @@ import type { StoreProduct } from "./store-catalog";
 
 export type CartLine = { product: StoreProduct; quantity: number };
 export type DemoOrder = { orderNumber: string; email: string; total: number; createdAt: string; items: CartLine[]; status: string; demo: true };
-const CART = "arya_store_cart_v2";
-const SAVED = "arya_store_saved_v2";
+const CART = "arya_store_cart_v3";
+const SAVED = "arya_store_saved_v3";
 const ORDERS = "bps_store_demo_orders_v1";
 
 function read<T>(key: string): T[] {

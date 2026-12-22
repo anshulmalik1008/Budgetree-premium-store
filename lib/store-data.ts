@@ -1,4 +1,4 @@
-import { demoCatalog, demoProducts, storeCategories, type CatalogQuery, type CatalogResult, type StoreProduct } from "./store-catalog";
+import { demoCatalog, demoProducts, storeCategories, normalizeSearchQuery, type CatalogQuery, type CatalogResult, type StoreProduct } from "./store-catalog";
 import type { Prisma } from "@prisma/client";
 
 type DatabaseProduct = Prisma.ProductGetPayload<{ include: { category: true; images: true } }>;
@@ -21,23 +21,25 @@ export async function getCatalog(query: CatalogQuery = {}): Promise<CatalogResul
   if (!process.env.DATABASE_URL) return demoCatalog(query);
   try {
     const { prisma } = await import("./prisma");
-    const active = { status: "ACTIVE" as const };
+    const allowedSlugs = storeCategories.map(c => c.slug);
+    const active = { status: "ACTIVE" as const, category: { active: true, slug: { in: allowedSlugs } } };
     const available = await prisma.product.count({ where: active });
     if (!available) return demoCatalog(query);
-    const q = query.q?.trim();
+    const q = normalizeSearchQuery(query.q ?? "");
+    const terms = q.split(" ").filter(Boolean);
     const where: Prisma.ProductWhereInput = {
       ...active,
-      ...(query.category ? { category: { slug: query.category } } : {}),
-      ...(q ? { OR: [
-        { name: { contains: q, mode: "insensitive" } },
-        { brandName: { contains: q, mode: "insensitive" } },
-        { category: { name: { contains: q, mode: "insensitive" } } },
-      ] } : {}),
+      ...(query.category ? { category: { active: true, slug: { in: allowedSlugs, equals: query.category } } } : {}),
+      ...(terms.length ? { AND: terms.map(term => ({ OR: [
+        { name: { contains: term, mode: "insensitive" as const } },
+        { brandName: { contains: term, mode: "insensitive" as const } },
+        { category: { name: { contains: term, mode: "insensitive" as const } } },
+      ] })) } : {}),
     };
     const limit = Math.max(1, Math.min(query.limit ?? 12, 48));
     const [total, categories] = await Promise.all([
       prisma.product.count({ where }),
-      prisma.category.findMany({ where: { active: true, products: { some: active } }, orderBy: { name: "asc" } }),
+      prisma.category.findMany({ where: { active: true, slug: { in: allowedSlugs }, products: { some: { status: "ACTIVE" } } }, orderBy: { name: "asc" } }),
     ]);
     const page = Math.max(1, Math.min(Math.floor(query.page || 1), Math.max(1, Math.ceil(total / limit))));
     let products: DatabaseProduct[];
@@ -49,9 +51,9 @@ export async function getCatalog(query: CatalogQuery = {}): Promise<CatalogResul
         : Prisma.sql`(1 - (${effectivePrice}) / NULLIF(GREATEST(COALESCE(p.mrp, p.price), p.price), 0)) DESC NULLS LAST`;
       const matching = await prisma.$queryRaw<{ id: number }[]>(Prisma.sql`
         SELECT p.id FROM "Product" p LEFT JOIN "Category" c ON c.id = p."categoryId"
-        WHERE p.status = 'ACTIVE'
+        WHERE p.status = 'ACTIVE' AND c.active = true AND c.slug IN (${Prisma.join(allowedSlugs)})
         ${query.category ? Prisma.sql`AND c.slug = ${query.category}` : Prisma.empty}
-        ${q ? Prisma.sql`AND (p.name ILIKE ${"%" + q + "%"} OR p."brandName" ILIKE ${"%" + q + "%"} OR c.name ILIKE ${"%" + q + "%"})` : Prisma.empty}
+        ${terms.length ? Prisma.sql`AND ${Prisma.join(terms.map(term => Prisma.sql`(p.name ILIKE ${"%" + term + "%"} OR p."brandName" ILIKE ${"%" + term + "%"} OR c.name ILIKE ${"%" + term + "%"})`), " AND ")}` : Prisma.empty}
         ORDER BY ${order}, p.id DESC LIMIT ${limit} OFFSET ${(page - 1) * limit}
       `);
       const rows = await prisma.product.findMany({
@@ -90,7 +92,7 @@ export async function getStoreProduct(id: string): Promise<StoreProduct | null> 
   try {
     const { prisma } = await import("./prisma");
     const product = await prisma.product.findFirst({
-      where: { id: numericId, status: "ACTIVE" },
+      where: { id: numericId, status: "ACTIVE", category: { active: true, slug: { in: storeCategories.map(c => c.slug) } } },
       include: { category: true, images: { orderBy: { sortOrder: "asc" } } },
     });
     return product ? mapProduct(product) : null;

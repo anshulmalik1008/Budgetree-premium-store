@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { storeCategories } from "@/lib/store-catalog";
 import { getCurrentCustomerId } from "@/lib/customer-auth";
 
 class OrderInputError extends Error {}
@@ -29,7 +30,7 @@ export async function POST(request: NextRequest) {
     }
     const userId = await getCurrentCustomerId();
     const order = await prisma.$transaction(async tx => {
-      const products = await tx.product.findMany({ where: { id: { in: [...quantities.keys()] }, status: "ACTIVE" } });
+      const products = await tx.product.findMany({ where: { id: { in: [...quantities.keys()] }, status: "ACTIVE", category: { active: true, slug: { in: storeCategories.map(c => c.slug) } } } });
       if (products.length !== quantities.size) throw new OrderInputError("A product is no longer available.");
       let subtotal = 0;
       const items = [];

@@ -10,8 +10,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     try {
       const { prisma } = await import("@/lib/prisma");
       const [rows, cats] = await Promise.all([
-        prisma.product.findMany({ where: { status: "ACTIVE" }, select: { id: true, updatedAt: true } }),
-        prisma.category.findMany({ where: { active: true }, select: { slug: true } }),
+        prisma.product.findMany({ where: { status: "ACTIVE", category: { active: true, slug: { in: storeCategories.map(c => c.slug) } } }, select: { id: true, updatedAt: true } }),
+        prisma.category.findMany({ where: { active: true, slug: { in: storeCategories.map(c => c.slug) } }, select: { slug: true } }),
       ]);
       if (rows.length) { products = rows.map(p => ({ id: String(p.id), updatedAt: p.updatedAt })); categories = cats.map(c => c.slug); }
     } catch { /* Preview catalogue remains available. */ }

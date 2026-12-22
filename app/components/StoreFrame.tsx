@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState, type ReactNode, type FormEvent } from "react";
+import { useEffect, useState, type ReactNode, type FormEvent, type KeyboardEvent } from "react";
 import { Search, Heart, UserRound, ShoppingBag, Menu, X, ArrowUpRight, PackageCheck, Leaf } from "lucide-react";
 import { readCart, readSaved } from "@/lib/store-browser";
-import { storeCategories } from "@/lib/store-catalog";
+import { money, storeCategories } from "@/lib/store-catalog";
 
 export function BrandMark() {
   return <Link href="/" className="brand-mark" aria-label="Aryavart Farms home">
@@ -13,6 +13,67 @@ export function BrandMark() {
     <img src="/store/arya-logo.webp" alt="" width="58" height="58"/>
     <span><strong>Aryavart Farms</strong><small>Farm store</small></span>
   </Link>;
+}
+
+type Suggestion = { id: string; name: string; image: string; price: number; category: string };
+
+function StoreSearch({ query, setQuery, onSearch }: { query: string; setQuery: (value: string) => void; onSearch: (e: FormEvent<HTMLFormElement>) => void }) {
+  const [focused, setFocused] = useState(false);
+  const [results, setResults] = useState<{ query: string; products: Suggestion[] } | null>(null);
+  const [active, setActive] = useState(-1);
+  const term = query.trim();
+  const visible = focused && term.length >= 2;
+  const products = results?.query === term ? results.products : [];
+  useEffect(() => {
+    if (!focused || term.length < 2) return;
+    const controller = new AbortController();
+    const timer = window.setTimeout(async () => {
+      try {
+        const response = await fetch(`/api/store/catalog?q=${encodeURIComponent(term)}`, { signal: controller.signal });
+        if (!response.ok) throw new Error("Search unavailable");
+        const data = await response.json();
+        if (!controller.signal.aborted) setResults({ query: term, products: Array.isArray(data.products) ? data.products : [] });
+      } catch {
+        if (!controller.signal.aborted) setResults({ query: term, products: [] });
+      }
+    }, 220);
+    return () => { window.clearTimeout(timer); controller.abort(); };
+  }, [term, focused]);
+  function keyDown(e: KeyboardEvent<HTMLInputElement>) {
+    if (e.key === "Escape") { setFocused(false); setActive(-1); }
+    if (!visible || !products.length) return;
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      setActive(i => e.key === "ArrowDown" ? (i + 1) % products.length : (i <= 0 ? products.length - 1 : i - 1));
+    }
+    if (e.key === "Enter" && active >= 0 && products[active]) {
+      e.preventDefault();
+      window.location.assign(`/product/${encodeURIComponent(products[active].id)}`);
+    }
+  }
+  return <form onSubmit={e => { setFocused(false); onSearch(e); }} role="search" className="store-search"
+    onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) { setFocused(false); setActive(-1); } }}>
+    <Search size={21}/>
+    <input aria-label="Search products" role="combobox" aria-autocomplete="list" aria-expanded={visible}
+      aria-controls="store-search-results" aria-activedescendant={visible && active >= 0 ? `search-option-${active}` : undefined}
+      placeholder="Search ghee, ghani oil, tulsi tea, soap..." value={query}
+      onFocus={() => setFocused(true)} onKeyDown={keyDown}
+      onChange={e => { setQuery(e.target.value); setFocused(true); setActive(-1); }}/>
+    {query && <button type="button" aria-label="Clear search" onClick={() => { setQuery(""); setActive(-1); }}><X size={17}/></button>}
+    <button type="submit" className="search-submit">Search</button>
+    {visible && <div className="search-results">
+      <div id="store-search-results" role="listbox" aria-label="Product suggestions">
+        {products.map((p, i) => <Link key={p.id} id={`search-option-${i}`} role="option" aria-selected={i === active}
+          href={`/product/${encodeURIComponent(p.id)}`} className={i === active ? "search-option selected" : "search-option"}
+          onClick={() => { setFocused(false); setActive(-1); }}>
+          {p.image && <img src={p.image} alt="" width="42" height="42"/>}
+          <span><strong>{p.name}</strong><small>{p.category}</small></span><b>{money(p.price)}</b>
+        </Link>)}
+      </div>
+      {!products.length && <p className="search-empty">{results?.query === term ? "No matching products" : "Searching..."}</p>}
+      <Link className="search-all" href={`/shop?q=${encodeURIComponent(term)}`} onClick={() => setFocused(false)}>View all search results</Link>
+    </div>}
+  </form>;
 }
 
 export function StoreHeader({ initialQuery = "" }: { initialQuery?: string }) {
@@ -46,12 +107,7 @@ export function StoreHeader({ initialQuery = "" }: { initialQuery?: string }) {
     <header className="store-header">
       <div className="store-wrap header-row">
         <BrandMark/>
-        <form onSubmit={search} role="search" className="store-search">
-          <Search size={21}/>
-          <input aria-label="Search products" placeholder="Search ghee, tea, herbs and more" value={query} onChange={e => setQuery(e.target.value)}/>
-          {query && <button type="button" aria-label="Clear search" onClick={() => setQuery("")}><X size={17}/></button>}
-          <button type="submit" className="search-submit">Search</button>
-        </form>
+        <StoreSearch query={query} setQuery={setQuery} onSearch={search}/>
         <div className="header-actions">
           <Link href="/account" className="icon-btn account-action" aria-label="Account"><UserRound size={21}/></Link>
           <Link href="/wishlist" className="icon-btn" aria-label="Wishlist"><Heart size={21}/>{savedCount > 0 && <Count value={savedCount}/>}</Link>
