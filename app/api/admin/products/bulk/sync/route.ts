@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/require-admin";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 
@@ -174,6 +175,8 @@ async function makeUniqueSlug(
 export async function POST(
   _request: NextRequest
 ) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
   try {
     /*
      * Existing /api/products route already

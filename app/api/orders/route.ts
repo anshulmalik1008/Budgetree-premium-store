@@ -1,302 +1,64 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { getCurrentUserId } from "@/lib/auth";
+import { storeCategories } from "@/lib/store-catalog";
+import { getCurrentCustomerId } from "@/lib/customer-auth";
 
-type IncomingItem = {
-  productId?: number | string;
-  quantity?: number | string;
-};
+class OrderInputError extends Error {}
+const clean = (value: unknown, max: number) => typeof value === "string" ? value.trim().slice(0, max) : "";
 
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-
-    const userId = await getCurrentUserId();
-
-    const {
-      customerName,
-      customerEmail,
-      customerPhone,
-      shippingAddress,
-      city,
-      state,
-      pincode,
-      paymentMethod = "COD",
-      shippingFee = 0,
-      discount = 0,
-      items,
-    } = body;
-
-    if (
-      !customerName ||
-      !customerEmail ||
-      !customerPhone ||
-      !shippingAddress ||
-      !city ||
-      !state ||
-      !pincode
-    ) {
-      return NextResponse.json(
-        {
-          success: false,
-          message: "Please fill all required details.",
-        },
-        { status: 400 }
-      );
+    const customerName = clean(body.customerName, 100);
+    const customerEmail = clean(body.customerEmail, 254).toLowerCase();
+    const customerPhone = clean(body.customerPhone, 18);
+    const shippingAddress = clean(body.shippingAddress, 300);
+    const city = clean(body.city, 100), state = clean(body.state, 100), pincode = clean(body.pincode, 6);
+    if (!customerName || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customerEmail) ||
+        !/^[0-9+ ()-]{10,18}$/.test(customerPhone) || !shippingAddress || !city || !state || !/^\d{6}$/.test(pincode)) {
+      throw new OrderInputError("Please provide valid delivery details.");
     }
-
-    if (!Array.isArray(items) || items.length === 0) {
-      return NextResponse.json(
-        {
-          success: false,
-          message: "Cart is empty.",
-        },
-        { status: 400 }
-      );
+    if (body.paymentMethod && body.paymentMethod !== "COD") throw new OrderInputError("Only cash on delivery is available.");
+    if (!Array.isArray(body.items) || !body.items.length || body.items.length > 50) throw new OrderInputError("Please provide a valid bag.");
+    const quantities = new Map<number, number>();
+    for (const item of body.items) {
+      const id = Number(item?.productId), quantity = Number(item?.quantity);
+      if (!Number.isSafeInteger(id) || id < 1 || !Number.isSafeInteger(quantity) || quantity < 1 || quantity > 99)
+        throw new OrderInputError("Invalid product or quantity.");
+      quantities.set(id, (quantities.get(id) ?? 0) + quantity);
+      if (quantities.get(id)! > 99) throw new OrderInputError("Quantity exceeds the limit.");
     }
-
-    /*
-     * -------------------------------------------------------
-     * RESOLVE PRODUCTS
-     *
-     * Cart ka productId:
-     * 1. Local Prisma Product.id ho sakta hai
-     * 2. SiriPay external product_id ho sakta hai
-     *
-     * Isliye dono check karenge.
-     * -------------------------------------------------------
-     */
-
-    const resolvedItems = [];
-
-    for (const item of items as IncomingItem[]) {
-      const incomingId = String(item.productId ?? "").trim();
-
-      const quantity = Math.max(
-        1,
-        Math.floor(Number(item.quantity) || 1)
-      );
-
-      if (!incomingId) {
-        return NextResponse.json(
-          {
-            success: false,
-            message: "Invalid product ID.",
-          },
-          { status: 400 }
-        );
+    const userId = await getCurrentCustomerId();
+    const order = await prisma.$transaction(async tx => {
+      const products = await tx.product.findMany({ where: { id: { in: [...quantities.keys()] }, status: "ACTIVE", category: { active: true, slug: { in: storeCategories.map(c => c.slug) } } } });
+      if (products.length !== quantities.size) throw new OrderInputError("A product is no longer available.");
+      let subtotal = 0;
+      const items = [];
+      for (const product of products) {
+        const quantity = quantities.get(product.id)!;
+        const updated = await tx.product.updateMany({ where: { id: product.id, status: "ACTIVE", stock: { gte: quantity } }, data: { stock: { decrement: quantity } } });
+        if (updated.count !== 1) throw new OrderInputError(`${product.name} has insufficient stock.`);
+        const regular = Number(product.price), sale = Number(product.salePrice);
+        const price = sale > 0 && sale < regular ? sale : regular;
+        const total = Math.round(price * quantity * 100) / 100;
+        subtotal += total;
+        items.push({ productId: product.id, productName: product.name, sku: product.sku, quantity, price, total });
       }
-
-      const numericId = Number(incomingId);
-
-      let product = null;
-
-      // ---------------------------------------------------
-      // FIRST: local Product.id
-      // ---------------------------------------------------
-
-      if (
-        Number.isInteger(numericId) &&
-        numericId > 0
-      ) {
-        product = await prisma.product.findUnique({
-          where: {
-            id: numericId,
-          },
-        });
-      }
-
-      // ---------------------------------------------------
-      // SECOND: SiriPay externalId
-      // ---------------------------------------------------
-
-      if (!product) {
-        product = await prisma.product.findFirst({
-          where: {
-            externalId: incomingId,
-          },
-        });
-      }
-
-      if (!product) {
-        console.error(
-          "ORDER PRODUCT NOT FOUND:",
-          incomingId
-        );
-
-        return NextResponse.json(
-          {
-            success: false,
-            message:
-              "Some cart products are not available in the local product database.",
-            productId: incomingId,
-          },
-          { status: 400 }
-        );
-      }
-
-      resolvedItems.push({
-        product,
-        quantity,
-      });
-    }
-
-    /*
-     * -------------------------------------------------------
-     * CALCULATE TOTAL FROM DATABASE PRODUCTS
-     * -------------------------------------------------------
-     */
-
-    let subtotal = 0;
-
-    const orderItems = resolvedItems.map(
-      ({ product, quantity }) => {
-        const price = Number(
-          product.salePrice ??
-            product.price
-        );
-
-        const itemTotal =
-          price * quantity;
-
-        subtotal += itemTotal;
-
-        return {
-          productId: product.id,
-          productName: product.name,
-          sku: product.sku,
-          quantity,
-          price,
-          total: itemTotal,
-        };
-      }
-    );
-
-    const shipping = Number(shippingFee) || 0;
-    const discountAmount = Number(discount) || 0;
-
-    const total =
-      subtotal +
-      shipping -
-      discountAmount;
-
-    /*
-     * -------------------------------------------------------
-     * ORDER NUMBER
-     * -------------------------------------------------------
-     */
-
-    const orderNumber =
-      `BGT-${Date.now()}-${Math.floor(
-        1000 + Math.random() * 9000
-      )}`;
-
-    /*
-     * -------------------------------------------------------
-     * CREATE ORDER
-     * -------------------------------------------------------
-     */
-
-    const order = await prisma.order.create({
-      data: {
-        orderNumber,
-
-        userId: userId
-          ? Number(userId)
-          : null,
-
-        customerName:
-          String(customerName).trim(),
-
-        customerEmail:
-          String(customerEmail)
-            .trim()
-            .toLowerCase(),
-
-        customerPhone:
-          String(customerPhone).trim(),
-
-        shippingAddress:
-          String(shippingAddress).trim(),
-
-        city: String(city).trim(),
-
-        state: String(state).trim(),
-
-        pincode:
-          String(pincode).trim(),
-
-        subtotal,
-
-        shippingFee: shipping,
-
-        discount: discountAmount,
-
-        total,
-
-        status: "PENDING",
-
-        paymentStatus: "PENDING",
-
-        paymentMethod:
-          String(paymentMethod),
-
-        items: {
-          create: orderItems,
-        },
-      },
-
-      include: {
-        items: true,
-      },
+      subtotal = Math.round(subtotal * 100) / 100;
+      return tx.order.create({ data: {
+        orderNumber: `BGT-${crypto.randomUUID().toUpperCase()}`,
+        userId, customerName, customerEmail, customerPhone, shippingAddress, city, state, pincode,
+        subtotal, shippingFee: 0, discount: 0, total: subtotal,
+        paymentMethod: "COD", status: "PENDING", paymentStatus: "PENDING", items: { create: items },
+      } });
     });
-
-    console.log(
-      "ORDER CREATED:",
-      order.orderNumber
-    );
-
-    return NextResponse.json(
-      {
-        success: true,
-
-        message:
-          "Order placed successfully.",
-
-        order: {
-          id: order.id,
-          orderNumber:
-            order.orderNumber,
-          subtotal:
-            order.subtotal.toString(),
-          shippingFee:
-            order.shippingFee.toString(),
-          discount:
-            order.discount.toString(),
-          total:
-            order.total.toString(),
-          status: order.status,
-          paymentStatus:
-            order.paymentStatus,
-          paymentMethod:
-            order.paymentMethod,
-        },
-      },
-      { status: 201 }
-    );
+    return NextResponse.json({ success: true, message: "Order placed successfully.", order: {
+      id: order.id, orderNumber: order.orderNumber, total: order.total.toString(), status: order.status,
+      paymentStatus: order.paymentStatus,
+    } }, { status: 201 });
   } catch (error) {
-    console.error(
-      "CREATE ORDER ERROR:",
-      error
-    );
-
-    return NextResponse.json(
-      {
-        success: false,
-        message:
-          "Failed to create order.",
-      },
-      { status: 500 }
-    );
+    if (error instanceof OrderInputError) return NextResponse.json({ success: false, message: error.message }, { status: 400 });
+    console.error("Create order failed", error);
+    return NextResponse.json({ success: false, message: "Unable to place the order. Please try again." }, { status: 500 });
   }
 }

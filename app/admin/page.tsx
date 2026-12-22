@@ -30,271 +30,16 @@ type DashboardData = {
   siripayConnected: boolean;
 };
 
-type AnyObject = Record<string, any>;
-
-function findArray(
-  data: any,
-  keys: string[] = [],
-): any[] {
-  if (Array.isArray(data)) {
-    return data;
-  }
-
-  if (!data || typeof data !== "object") {
-    return [];
-  }
-
-  for (const key of keys) {
-    if (Array.isArray(data[key])) {
-      return data[key];
-    }
-  }
-
-  if (Array.isArray(data.data)) {
-    return data.data;
-  }
-
-  if (
-    data.data &&
-    typeof data.data === "object"
-  ) {
-    for (const key of keys) {
-      if (Array.isArray(data.data[key])) {
-        return data.data[key];
-      }
-    }
-  }
-
-  return [];
-}
-
-async function fetchJson(
-  url: string,
-  headers: Record<string, string>,
-) {
-  const response = await fetch(url, {
-    method: "GET",
-    headers,
-    cache: "no-store",
-  });
-
-  if (!response.ok) {
-    throw new Error(
-      `Request failed: ${response.status} ${response.statusText}`,
-    );
-  }
-
-  return response.json();
-}
-
 async function getDashboardData(): Promise<DashboardData> {
-  const [
-    localProducts,
-    customers,
-    orders,
-    externalApi,
-  ] = await Promise.all([
+  const [products, siripayProducts, categories, customers, orders, api] = await Promise.all([
     prisma.product.count(),
-    prisma.user.count({
-      where: {
-        role: "CUSTOMER",
-      },
-    }),
+    prisma.product.count({ where: { externalSource: "SIRIPAY" } }),
+    prisma.category.count(),
+    prisma.user.count({ where: { role: "CUSTOMER" } }),
     prisma.order.count(),
-    prisma.externalApi.findFirst({
-      orderBy: {
-        createdAt: "desc",
-      },
-    }),
+    prisma.externalApi.findFirst({ where: { active: true }, select: { id: true } }),
   ]);
-
-  let siripayProducts = 0;
-  let categories = 0;
-  let siripayConnected = false;
-
-  if (!externalApi?.productsUrl) {
-    return {
-      products: localProducts,
-      siripayProducts: 0,
-      categories: 0,
-      customers,
-      orders,
-      siripayConnected: false,
-    };
-  }
-
-  try {
-    const headers: Record<string, string> = {
-      Accept: "application/json",
-      "Content-Type": "application/json",
-    };
-
-    const authType = String(
-      externalApi.authType ?? "",
-    ).toUpperCase();
-
-    if (
-      authType === "BEARER" &&
-      externalApi.jwtToken?.trim()
-    ) {
-      headers.Authorization =
-        `Bearer ${externalApi.jwtToken.trim()}`;
-    } else if (
-      authType === "BASIC" &&
-      externalApi.username &&
-      externalApi.password
-    ) {
-      const encoded = Buffer.from(
-        `${externalApi.username}:${externalApi.password}`,
-      ).toString("base64");
-
-      headers.Authorization =
-        `Basic ${encoded}`;
-    } else if (
-      authType === "API_KEY" &&
-      externalApi.apiKey?.trim()
-    ) {
-      headers.Authorization =
-        `Bearer ${externalApi.apiKey.trim()}`;
-    }
-
-    // =========================
-    // SIRIPAY PRODUCTS
-    // =========================
-
-    const productsUrl = new URL(
-      externalApi.productsUrl,
-    );
-
-    productsUrl.searchParams.set(
-      "page",
-      "1",
-    );
-
-    productsUrl.searchParams.set(
-      "size",
-      "100",
-    );
-
-    productsUrl.searchParams.set(
-      "limit",
-      "100",
-    );
-
-    console.log(
-      "ADMIN SIRIPAY PRODUCTS:",
-      productsUrl.toString(),
-    );
-
-    const productsData = await fetchJson(
-      productsUrl.toString(),
-      headers,
-    );
-
-    const products = findArray(
-      productsData,
-      [
-        "products",
-        "results",
-        "items",
-        "content",
-        "data",
-      ],
-    );
-
-    siripayProducts = products.length;
-
-    // =========================
-    // SIRIPAY CATEGORIES
-    // =========================
-
-    let categoryUrl =
-      "https://api.dealer.siripay.co/api/v1/merchandise/categories";
-
-    try {
-      const productUrl = new URL(
-        externalApi.productsUrl,
-      );
-
-      const merchandiseIndex =
-        productUrl.pathname.indexOf(
-          "/merchandise/",
-        );
-
-      if (merchandiseIndex !== -1) {
-        const merchandisePath =
-          productUrl.pathname.substring(
-            0,
-            merchandiseIndex +
-              "/merchandise".length,
-          );
-
-        categoryUrl =
-          `${productUrl.protocol}//${productUrl.host}${merchandisePath}/categories`;
-      }
-    } catch {
-      // Default SiriPay category URL remains active.
-    }
-
-    console.log(
-      "ADMIN SIRIPAY CATEGORIES:",
-      categoryUrl,
-    );
-
-    const categoriesData =
-      await fetchJson(
-        categoryUrl,
-        headers,
-      );
-
-    const categoryArray = findArray(
-      categoriesData,
-      [
-        "categories",
-        "results",
-        "items",
-        "content",
-        "data",
-      ],
-    );
-
-    categories = categoryArray.length;
-
-    siripayConnected = true;
-
-    console.log(
-      "ADMIN SIRIPAY PRODUCTS:",
-      siripayProducts,
-    );
-
-    console.log(
-      "ADMIN SIRIPAY CATEGORIES:",
-      categories,
-    );
-  } catch (error) {
-    console.error(
-      "ADMIN DASHBOARD SIRIPAY ERROR:",
-      error,
-    );
-  }
-
-  return {
-    // SiriPay catalogue is the live catalogue.
-    products:
-      siripayProducts > 0
-        ? siripayProducts
-        : localProducts,
-
-    siripayProducts,
-
-    categories,
-
-    customers,
-
-    orders,
-
-    siripayConnected,
-  };
+  return { products, siripayProducts, categories, customers, orders, siripayConnected: Boolean(api) };
 }
 
 export default async function AdminPage() {
@@ -536,8 +281,8 @@ export default async function AdminPage() {
 
                 SiriPay{" "}
                 {data.siripayConnected
-                  ? "Live"
-                  : "Offline"}
+                  ? "Configured"
+                  : "Not configured"}
 
               </div>
 
@@ -746,7 +491,7 @@ export default async function AdminPage() {
                     </h3>
 
                     <p className="mt-1 text-xs text-[#7c8c80]">
-                      Live external product catalogue
+                      External catalogue configuration
                     </p>
 
                   </div>
@@ -765,8 +510,8 @@ export default async function AdminPage() {
 
                   <span className="text-xs font-bold text-[#08783b]">
                     {data.siripayConnected
-                      ? "Connected"
-                      : "Not Connected"}
+                      ? "Configured"
+                      : "Not configured"}
                   </span>
 
                   <Link
@@ -788,7 +533,7 @@ export default async function AdminPage() {
                   <div className="rounded-2xl bg-[#f6f9f4] p-4">
 
                     <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#8ca08d]">
-                      Live Products
+                      Imported products
                     </p>
 
                     <p className="mt-1 text-2xl font-extrabold text-[#08783b]">
@@ -802,7 +547,7 @@ export default async function AdminPage() {
                   <div className="rounded-2xl bg-[#fffbea] p-4">
 
                     <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#9a8b4d]">
-                      Live Categories
+                      Local categories
                     </p>
 
                     <p className="mt-1 text-2xl font-extrabold text-[#075d32]">
@@ -999,3 +744,4 @@ function Action({
     </Link>
   );
 }
+

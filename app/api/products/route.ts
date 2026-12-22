@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/require-admin";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 
@@ -893,9 +894,9 @@ async function getLocalProducts() {
   try {
     const local =
       await prisma.product.findMany({
-        orderBy: {
-          id: "desc",
-        },
+        where: { status: "ACTIVE" },
+        orderBy: { id: "desc" },
+        include: { category: true, images: { orderBy: { sortOrder: "asc" } } },
       });
 
     console.log(
@@ -1054,6 +1055,23 @@ async function getLocalProducts() {
 export async function GET(
   request: NextRequest
 ) {
+  if (request.nextUrl.searchParams.get("local") === "1") {
+    const denied = await requireAdmin();
+    if (denied) return denied;
+    try {
+      const page = Math.max(1, Math.floor(Number(request.nextUrl.searchParams.get("page")) || 1));
+      const size = Math.min(100, Math.max(1, Math.floor(Number(request.nextUrl.searchParams.get("size")) || 24)));
+      const [total, products] = await Promise.all([
+        prisma.product.count(),
+        prisma.product.findMany({ orderBy: { id: "desc" }, skip: (page - 1) * size, take: size,
+          include: { category: true, images: { orderBy: { sortOrder: "asc" } } } }),
+      ]);
+      return NextResponse.json({ success: true, source: "LOCAL", products,
+        pagination: { page, size, total, totalPages: Math.max(1, Math.ceil(total / size)) } });
+    } catch {
+      return NextResponse.json({ success: false, message: "Unable to load products." }, { status: 503 });
+    }
+  }
   try {
     const { searchParams } =
       new URL(
@@ -1357,5 +1375,37 @@ export async function GET(
         },
       }
     );
+  }
+}
+
+
+export async function POST(request: NextRequest) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
+  try {
+    const body = await request.json();
+    const name = String(body.name ?? "").trim().slice(0, 200);
+    const sku = String(body.sku ?? "").trim().slice(0, 100);
+    const slug = String(body.slug ?? name).toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    const price = Number(body.price), stock = Number(body.stock);
+    const salePrice = body.salePrice == null || body.salePrice === "" ? null : Number(body.salePrice);
+    const categoryId = body.categoryId ? Number(body.categoryId) : null;
+    if (!name || !sku || !slug || !Number.isFinite(price) || price <= 0 ||
+        !Number.isSafeInteger(stock) || stock < 0 ||
+        (salePrice !== null && (!Number.isFinite(salePrice) || salePrice <= 0 || salePrice > price)) ||
+        (categoryId !== null && (!Number.isSafeInteger(categoryId) || categoryId < 1))) {
+      return NextResponse.json({ success: false, message: "Enter a valid name, SKU, price and stock." }, { status: 400 });
+    }
+    const images = Array.isArray(body.images) ? body.images.filter((v: unknown): v is string =>
+      typeof v === "string" && /^https?:\/\//i.test(v.trim())).slice(0, 20) : [];
+    const product = await prisma.product.create({ data: {
+      name, sku, slug, price, salePrice, stock, categoryId,
+      description: typeof body.description === "string" ? body.description.trim().slice(0, 10000) : null,
+      featured: body.featured === true, status: "ACTIVE",
+      images: { create: images.map((url: string, sortOrder: number) => ({ url: url.trim(), sortOrder })) },
+    }, include: { images: true, category: true } });
+    return NextResponse.json({ success: true, product }, { status: 201 });
+  } catch {
+    return NextResponse.json({ success: false, message: "Unable to create product. Check the SKU, slug and category." }, { status: 400 });
   }
 }

@@ -1,13 +1,11 @@
 import { cookies } from "next/headers";
 import { jwtVerify, SignJWT } from "jose";
 
-const secret = process.env.AUTH_SECRET;
-
-if (!secret) {
-  throw new Error("AUTH_SECRET is not defined");
+function getSecretKey() {
+  const secret = process.env.AUTH_SECRET;
+  if (!secret) throw new Error("AUTH_SECRET is not configured");
+  return new TextEncoder().encode(secret);
 }
-
-const secretKey = new TextEncoder().encode(secret);
 
 export async function createCustomerToken(
   userId: number
@@ -21,7 +19,7 @@ export async function createCustomerToken(
     })
     .setIssuedAt()
     .setExpirationTime("7d")
-    .sign(secretKey);
+    .sign(getSecretKey());
 }
 
 export async function getCurrentCustomerId() {
@@ -37,7 +35,7 @@ export async function getCurrentCustomerId() {
   try {
     const { payload } = await jwtVerify(
       token,
-      secretKey
+      getSecretKey()
     );
 
     if (payload.type !== "customer") {

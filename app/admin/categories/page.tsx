@@ -52,7 +52,7 @@ export default function CategoriesPage() {
       setLoading(true);
       setError("");
 
-      const response = await fetch("/api/categories", {
+      const response = await fetch("/api/categories?all=1", {
         cache: "no-store",
       });
 
@@ -651,3 +651,4 @@ export default function CategoriesPage() {
     </main>
   );
 }
+

@@ -238,7 +238,7 @@ export default function LoginForm() {
 
   if (checkingAuth) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[#f8f6f2]">
+      <main className="flex min-h-screen items-center justify-center bg-[#fafbf5]">
         <div className="flex items-center gap-3 text-sm text-black/50">
           <Loader2
             size={18}
@@ -251,13 +251,13 @@ export default function LoginForm() {
   }
 
   return (
-    <main className="min-h-screen bg-[#f8f6f2] text-[#202020]">
+    <main className="min-h-screen bg-[#fafbf5] text-[#202020]">
       <div className="grid min-h-screen lg:grid-cols-2">
 
         {/* LEFT */}
 
-        <section className="relative hidden overflow-hidden bg-[#1b1b1b] lg:flex">
-          <div className="absolute -right-24 -top-24 h-[360px] w-[360px] rounded-full bg-[#d8b978]/10 blur-[100px]" />
+        <section className="relative hidden overflow-hidden bg-[#164f28] lg:flex">
+          <div className="absolute -right-24 -top-24 h-[360px] w-[360px] rounded-full bg-[#f8ce36]/10 blur-[100px]" />
 
           <div className="relative flex w-full flex-col justify-between p-12 xl:p-20">
 
@@ -265,37 +265,37 @@ export default function LoginForm() {
               href="/"
               className="flex items-center gap-3"
             >
-              <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[#d8b978] text-black">
+              <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[#f8ce36] text-black">
                 <Gift size={18} />
               </div>
 
               <div>
                 <p className="text-lg font-semibold text-white">
-                  BPS
+                  AF
                 </p>
 
                 <p className="text-[7px] uppercase tracking-[0.28em] text-white/35">
-                  Budgetree Premium Store
+                  Aryavart Farms
                 </p>
               </div>
             </Link>
 
             <div>
-              <p className="text-[8px] uppercase tracking-[0.3em] text-[#d8b978]">
-                Premium Gifting
+              <p className="text-[8px] uppercase tracking-[0.3em] text-[#f8ce36]">
+                Farm store
               </p>
 
               <h1 className="mt-5 text-6xl font-semibold leading-[0.95] tracking-[-0.06em] text-white xl:text-7xl">
-                Gifts that
+                Farm picks
                 <br />
-                <span className="text-[#d8b978]">
-                  feel personal.
+                <span className="text-[#f8ce36]">
+                  for your table.
                 </span>
               </h1>
 
               <p className="mt-7 max-w-md text-sm leading-7 text-white/35">
                 Sign in to manage your orders,
-                wishlist and your personal gifting
+                wishlist and your saved favourites and your
                 experience.
               </p>
             </div>
@@ -331,17 +331,17 @@ export default function LoginForm() {
                 href="/"
                 className="inline-flex items-center gap-3"
               >
-                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#171717] text-[#d8b978]">
+                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#176b32] text-[#f8ce36]">
                   <Gift size={17} />
                 </div>
 
                 <div>
                   <p className="text-lg font-semibold">
-                    BPS
+                    AF
                   </p>
 
                   <p className="text-[7px] uppercase tracking-[0.25em] text-black/35">
-                    Budgetree Premium Store
+                    Aryavart Farms
                   </p>
                 </div>
               </Link>
@@ -349,7 +349,7 @@ export default function LoginForm() {
 
             {/* HEADING */}
 
-            <p className="text-[8px] font-semibold uppercase tracking-[0.28em] text-[#b28b3f]">
+            <p className="text-[8px] font-semibold uppercase tracking-[0.28em] text-[#176b32]">
               {mode === "login"
                 ? "Welcome Back"
                 : "Create Account"}
@@ -357,13 +357,13 @@ export default function LoginForm() {
 
             <h2 className="mt-3 text-4xl font-semibold tracking-[-0.05em]">
               {mode === "login"
-                ? "Sign in to BPS"
-                : "Join BPS"}
+                ? "Sign in to AF"
+                : "Join AF"}
             </h2>
 
             <p className="mt-3 max-w-md text-sm leading-6 text-black/40">
               {mode === "login"
-                ? "Access your account and continue your gifting journey."
+                ? "Access your account and continue your shopping journey."
                 : "Create your account to save favourites and manage your orders."}
             </p>
 
@@ -377,7 +377,7 @@ export default function LoginForm() {
                 }
                 className={`h-11 rounded-full text-[9px] font-semibold uppercase tracking-[0.18em] transition ${
                   mode === "login"
-                    ? "bg-[#171717] text-white shadow"
+                    ? "bg-[#176b32] text-white shadow"
                     : "text-black/40 hover:text-black"
                 }`}
               >
@@ -391,7 +391,7 @@ export default function LoginForm() {
                 }
                 className={`h-11 rounded-full text-[9px] font-semibold uppercase tracking-[0.18em] transition ${
                   mode === "register"
-                    ? "bg-[#171717] text-white shadow"
+                    ? "bg-[#176b32] text-white shadow"
                     : "text-black/40 hover:text-black"
                 }`}
               >
@@ -410,7 +410,7 @@ export default function LoginForm() {
             {/* SUCCESS */}
 
             {message && (
-              <div className="mt-6 rounded-2xl border border-[#d8b978]/30 bg-[#d8b978]/10 px-4 py-3 text-xs text-[#856525]">
+              <div className="mt-6 rounded-2xl border border-[#f8ce36]/30 bg-[#f8ce36]/10 px-4 py-3 text-xs text-[#176b32]">
                 {message}
               </div>
             )}
@@ -471,7 +471,7 @@ export default function LoginForm() {
                         ? "current-password"
                         : "new-password"
                     }
-                    className="h-14 w-full rounded-2xl border border-black/[0.09] bg-[#faf9f6] pl-11 pr-12 text-sm outline-none transition placeholder:text-black/25 focus:border-[#b28b3f] focus:bg-white"
+                    className="h-14 w-full rounded-2xl border border-black/[0.09] bg-[#faf9f6] pl-11 pr-12 text-sm outline-none transition placeholder:text-black/25 focus:border-[#176b32] focus:bg-white"
                   />
 
                   <button
@@ -508,7 +508,7 @@ export default function LoginForm() {
                         "Password reset will be added next."
                       )
                     }
-                    className="text-[8px] font-medium text-[#a27b32] hover:underline"
+                    className="text-[8px] font-medium text-[#176b32] hover:underline"
                   >
                     Forgot Password?
                   </button>
@@ -520,7 +520,7 @@ export default function LoginForm() {
               <button
                 type="submit"
                 disabled={loading}
-                className="group flex h-14 w-full items-center justify-center gap-3 rounded-full bg-[#171717] text-xs font-semibold text-white transition hover:bg-[#b28b3f] disabled:cursor-not-allowed disabled:opacity-60"
+                className="group flex h-14 w-full items-center justify-center gap-3 rounded-full bg-[#176b32] text-xs font-semibold text-white transition hover:bg-[#176b32] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {loading ? (
                   <>
@@ -564,7 +564,7 @@ export default function LoginForm() {
                   )
                 }
                 
-                className="mt-2 text-sm font-semibold text-[#9b752e] hover:underline"
+                className="mt-2 text-sm font-semibold text-[#176b32] hover:underline"
               >
                 {mode === "login"
                   ? "Create one"
@@ -629,7 +629,7 @@ function InputField({
           }
           placeholder={placeholder}
           autoComplete={autoComplete}
-          className="h-14 w-full rounded-2xl border border-black/[0.09] bg-[#faf9f6] pl-11 pr-4 text-sm outline-none transition placeholder:text-black/25 focus:border-[#b28b3f] focus:bg-white"
+          className="h-14 w-full rounded-2xl border border-black/[0.09] bg-[#faf9f6] pl-11 pr-4 text-sm outline-none transition placeholder:text-black/25 focus:border-[#176b32] focus:bg-white"
         />
       </div>
     </div>
@@ -649,7 +649,7 @@ function MiniFeature({
 }) {
   return (
     <div className="rounded-2xl border border-white/[0.07] bg-white/[0.03] p-4">
-      <p className="text-[9px] font-semibold text-[#d8b978]">
+      <p className="text-[9px] font-semibold text-[#f8ce36]">
         {title}
       </p>
 
@@ -659,3 +659,4 @@ function MiniFeature({
     </div>
   );
 }
+

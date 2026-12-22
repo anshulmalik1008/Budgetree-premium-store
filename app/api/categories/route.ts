@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/require-admin";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 
@@ -14,7 +15,26 @@ type AnyObject = Record<string, any>;
    GET SIRIPAY CATEGORIES
 ========================================================= */
 
-export async function GET() {
+export async function GET(request: NextRequest) {
+  if (request.nextUrl.searchParams.get("source") === "external") return getExternalCategories();
+  const all = request.nextUrl.searchParams.get("all") === "1";
+  if (all) {
+    const denied = await requireAdmin();
+    if (denied) return denied;
+  }
+  try {
+    const categories = await prisma.category.findMany({
+      where: all ? {} : { active: true },
+      include: { _count: { select: { products: true } } },
+      orderBy: { name: "asc" },
+    });
+    return NextResponse.json({ success: true, categories });
+  } catch {
+    return NextResponse.json({ success: false, categories: [], message: "Database unavailable." }, { status: 503 });
+  }
+}
+
+async function getExternalCategories() {
   try {
     /* -------------------------------------------------------
        GET ACTIVE EXTERNAL API
@@ -520,6 +540,8 @@ export async function GET() {
 export async function POST(
   request: NextRequest
 ) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
   try {
     const body =
       await request.json();

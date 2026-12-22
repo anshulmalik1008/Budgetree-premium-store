@@ -397,27 +397,17 @@ export default function ProductsPage() {
     try {
       setError("");
 
-      const response =
-        await fetch(
-          "/api/products?page=1&size=100",
-          {
-            method: "GET",
-            cache: "no-store",
-          }
-        );
-
-      const data =
-        await response.json();
-
-      if (!response.ok || !data?.success) {
-        throw new Error(
-          data?.message ||
-            "Failed to fetch products"
-        );
-      }
-
-      const rawProducts =
-        extractProducts(data);
+      const rawProducts: any[] = [];
+      let page = 1;
+      let totalPages = 1;
+      do {
+        const response = await fetch(`/api/products?local=1&page=${page}&size=100`, { cache: "no-store" });
+        const data = await response.json();
+        if (!response.ok || !data?.success) throw new Error(data?.message || "Failed to fetch products");
+        rawProducts.push(...extractProducts(data));
+        totalPages = Number(data.pagination?.totalPages) || 1;
+        page++;
+      } while (page <= totalPages);
 
       const normalized =
         rawProducts
@@ -1035,3 +1025,4 @@ export default function ProductsPage() {
     </main>
   );
 }
+
