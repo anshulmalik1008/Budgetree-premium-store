@@ -52,16 +52,16 @@ export default function AdminLoginPage() {
       <div className="w-full max-w-md">
         {/* Brand */}
         <div className="text-center mb-8">
-          <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-black text-white shadow-lg">
+          <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#176b32] text-white shadow-lg">
             <ShieldCheck size={28} strokeWidth={1.8} />
           </div>
 
           <h1 className="text-3xl font-semibold tracking-tight text-black">
-            BPS Admin
+            Farms Admin
           </h1>
 
           <p className="mt-2 text-sm text-gray-500">
-            Budgetree Premium Store
+            Aryavart Farms
           </p>
         </div>
 
@@ -166,3 +166,4 @@ export default function AdminLoginPage() {
     </main>
   );
 }
+

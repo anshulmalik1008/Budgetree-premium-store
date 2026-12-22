@@ -770,7 +770,7 @@ export default function AdminOrdersPage() {
             {/* FOOTER */}
             <div className="mt-5 flex flex-col justify-between gap-3 rounded-2xl border border-white/[0.06] bg-[#0b0b0b] px-5 py-4 text-[9px] text-white/20 sm:flex-row sm:items-center">
               <span>
-                Budgetree Premium Commerce Console
+                Aryavart Farms Commerce Console
               </span>
 
               <span className="flex items-center gap-2">

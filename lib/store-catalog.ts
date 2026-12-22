@@ -11,40 +11,31 @@ export type StoreProduct = {
   images: string[];
   description: string;
   demo: boolean;
+  packSize?: string;
 };
 
 export const storeCategories: StoreCategory[] = [
-  { name: "Electronics", slug: "electronics", image: "/store/category-00.webp" },
-  { name: "Fashion", slug: "fashion", image: "/store/category-01.webp" },
-  { name: "Beauty", slug: "beauty", image: "/store/category-02.webp" },
-  { name: "Home & Living", slug: "home-living", image: "/store/category-03.webp" },
-  { name: "Travel", slug: "travel", image: "/store/category-04.webp" },
-  { name: "Gifting", slug: "gifting", image: "/store/category-05.webp" },
+  { name: "Desi Ghee", slug: "desi-ghee", image: "/store/category-00.webp" },
+  { name: "Superfoods", slug: "superfoods", image: "/store/category-01.webp" },
+  { name: "Herbal Teas", slug: "herbal-teas", image: "/store/category-02.webp" },
+  { name: "Herbal Wellness", slug: "herbal-wellness", image: "/store/category-03.webp" },
+  { name: "Spices", slug: "spices", image: "/store/category-04.webp" },
+  { name: "Honey", slug: "honey", image: "/store/category-05.webp" },
 ];
 
-const demoRows: [string, string, number, number, string][] = [
-  ["Studio Wireless Headphones", "Aural Studio", 7499, 9999, "electronics"],
-  ["Heritage Leather Watch", "Maison Time", 5499, 6999, "fashion"],
-  ["Cloud Knit Sneakers", "Northline", 3999, 5299, "fashion"],
-  ["Signature Travel Duffel", "Atelier Carry", 6499, 8499, "travel"],
-  ["Noir Eau de Parfum", "Maison Noir", 2999, 3999, "beauty"],
-  ["Mirrorless Creator Camera", "Frame Studio", 38999, 44999, "electronics"],
-  ["Pocket Bluetooth Speaker", "Aural Studio", 2999, 3999, "electronics"],
-  ["Classic Leather Wallet", "Atelier Carry", 1799, 2499, "gifting"],
-  ["Barista Espresso Machine", "Casa Brew", 12999, 15999, "home-living"],
-  ["Champagne Desk Lamp", "Casa Form", 3499, 4499, "home-living"],
-  ["Luxe Wireless Headphones", "Aural Studio", 5999, 7999, "electronics"],
-  ["Insulated Travel Tumbler", "Northline", 1299, 1799, "travel"],
+const demoRows: [string, number, number, string, string, string][] = [
+  ["A2 Desi Cow Ghee", 999, 1199, "desi-ghee", "500 g", "A traditional style of desi cow ghee for everyday cooking and serving."],
+  ["Moringa Powder", 349, 449, "superfoods", "200 g", "A fine green moringa leaf powder to add to smoothies, drinks or meals."],
+  ["Tulsi Herbal Tea", 249, 299, "herbal-teas", "100 g", "A fragrant loose-leaf tulsi infusion for a soothing cup of herbal tea."],
+  ["Chyawanprash", 449, 549, "herbal-wellness", "500 g", "A traditional herbal preparation with a rich, fruit-forward taste."],
+  ["Turmeric Powder", 199, 249, "spices", "200 g", "Golden turmeric powder for cooking, warm drinks and everyday recipes."],
+  ["Farm Honey", 399, 499, "honey", "250 g", "Golden honey to enjoy with breakfast, drinks and desserts."],
 ];
 
-export const demoProducts: StoreProduct[] = demoRows.map(([name, brand, price, mrp, categorySlug], index) => ({
-  id: `demo-${index + 1}`,
-  name, brand, price, mrp, categorySlug,
-  category: storeCategories.find(c => c.slug === categorySlug)?.name ?? "Gifting",
-  stock: 20,
-  images: [`/store/product-${String(index).padStart(2, "0")}.webp`],
-  description: `${name} brings thoughtful design and everyday utility together. Explore this curated sample from the Budgetree Premium Store collection.`,
-  demo: true,
+export const demoProducts: StoreProduct[] = demoRows.map(([name, price, mrp, categorySlug, packSize, description], index) => ({
+  id: `demo-${index + 1}`, name, brand: "Aryavart Farms", price, mrp, categorySlug, packSize,
+  category: storeCategories.find(c => c.slug === categorySlug)?.name ?? "Herbal Wellness",
+  stock: 20, images: [`/store/product-${String(index).padStart(2, "0")}.webp`], description, demo: true,
 }));
 
 export const money = (value: number) => new Intl.NumberFormat("en-IN", {

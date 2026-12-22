@@ -25,19 +25,19 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
   const name = catalog.categories.find(c => c.slug === category)?.name;
   return <StoreFrame initialQuery={q}>
     <main className="store-wrap py-7 md:py-10">
-      <div className="mb-5 text-xs text-[#756d61]"><Link href="/">Home</Link> / <span>Shop</span>{name && ` / ${name}`}</div>
+      <div className="mb-5 text-xs text-[#536557]"><Link href="/">Home</Link> / <span>Shop</span>{name && ` / ${name}`}</div>
       <p className="eyebrow">The collection</p>
       <h1 className="store-serif mt-1 text-4xl md:text-6xl">{q ? `Results for “${q}”` : name || "Shop all products"}</h1>
-      <p className="mt-3 text-sm text-[#6e6961]">{catalog.total} {catalog.total === 1 ? "product" : "products"} found</p>
+      <p className="mt-3 text-sm text-[#536557]">{catalog.total} {catalog.total === 1 ? "product" : "products"} found</p>
       <div className="mt-6 flex gap-2 overflow-x-auto pb-2" aria-label="Filter by category">
         <Link href={url({ category: "" })} className={`store-btn !min-h-[36px] !whitespace-nowrap !rounded-full !px-4 !text-xs ${category ? "outline" : ""}`}>All categories</Link>
         {catalog.categories.map(c => <Link key={c.slug} href={url({ category: c.slug })} className={`store-btn !min-h-[36px] !whitespace-nowrap !rounded-full !px-4 !text-xs ${category === c.slug ? "" : "outline"}`}>{c.name}</Link>)}
       </div>
-      <form method="get" action="/shop" className="my-5 flex flex-wrap items-center justify-between gap-3 border-y border-[#e1d8ca] py-3">
+      <form method="get" action="/shop" className="my-5 flex flex-wrap items-center justify-between gap-3 border-y border-[#dce6d5] py-3">
         {q && <input type="hidden" name="q" value={q}/>}
         {category && <input type="hidden" name="category" value={category}/>}
         <label className="flex items-center gap-2 text-sm font-semibold"><SlidersHorizontal size={17}/> Sort
-          <select name="sort" defaultValue={sort} className="rounded-lg border border-[#ded5c6] bg-[#fffdf9] px-3 py-2 text-sm">
+          <select name="sort" defaultValue={sort} className="rounded-lg border border-[#cbdcc7] bg-[#ffffff] px-3 py-2 text-sm">
             <option value="featured">Featured</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option><option value="discount">Discount</option>
           </select>
         </label>
@@ -47,8 +47,8 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
       {catalog.products.length ? <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4 lg:gap-5">
         {catalog.products.map(p => <ProductCard key={p.id} product={p}/>)}
       </div> : <div className="surface grid justify-items-center gap-3 px-6 py-16 text-center">
-        <Search size={32} className="text-[#957646]"/><h2 className="text-xl font-semibold">No matching products</h2>
-        <p className="text-sm text-[#6e6961]">Try another search or clear the filters.</p>
+        <Search size={32} className="text-[#176b32]"/><h2 className="text-xl font-semibold">No matching products</h2>
+        <p className="text-sm text-[#536557]">Try another search or clear the filters.</p>
         <Link href="/shop" className="store-btn">View all products</Link>
       </div>}
       {pages > 1 && <nav aria-label="Product pages" className="mt-8 flex items-center justify-center gap-4">

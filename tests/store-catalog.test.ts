@@ -1,18 +1,19 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { demoCatalog, demoProducts, discountPercent, money } from "../lib/store-catalog";
+import { demoCatalog, demoProducts, discountPercent, money, storeCategories } from "../lib/store-catalog";
 
 test("search matches product names and brands", () => {
-  assert.equal(demoCatalog({ q: "headphones" }).total, 2);
-  assert.equal(demoCatalog({ q: "Aural Studio" }).total, 3);
+  assert.equal(demoCatalog({ q: "moringa" }).total, 1);
+  assert.equal(demoCatalog({ q: "Aryavart Farms" }).total, 6);
   assert.equal(demoCatalog({ q: "no-such-product" }).total, 0);
 });
 test("category filters and pagination work together", () => {
-  const result = demoCatalog({ category: "electronics", limit: 2, page: 2 });
-  assert.equal(result.total, 4);
-  assert.equal(result.products.length, 2);
-  assert.ok(result.products.every(p => p.categorySlug === "electronics"));
-  assert.equal(demoCatalog({ page: 999, limit: 4 }).page, 3);
+  const result = demoCatalog({ category: "herbal-teas", limit: 2, page: 2 });
+  assert.equal(result.total, 1);
+  assert.equal(result.page, 1);
+  assert.ok(result.products.every(p => p.categorySlug === "herbal-teas"));
+  assert.equal(demoCatalog({ page: 999, limit: 2 }).page, 3);
+  assert.ok(storeCategories.every(c => demoProducts.some(p => p.categorySlug === c.slug)));
 });
 test("sorting uses the displayed prices and discounts", () => {
   const low = demoCatalog({ sort: "price-low" }).products;

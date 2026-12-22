@@ -529,7 +529,7 @@ export default function BulkImportPage() {
                 </h2>
 
                 <p className="mt-3 max-w-2xl text-sm leading-6 text-white/55">
-                  Upload the official Budgetree catalogue
+                  Upload the official Aryavart Farms catalogue
                   template, preview products and images,
                   validate everything and then import safely
                   into your database.
@@ -977,3 +977,4 @@ export default function BulkImportPage() {
     </main>
   );
 }
+

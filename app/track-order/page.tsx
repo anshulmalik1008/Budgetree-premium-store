@@ -34,7 +34,7 @@ export default function TrackOrderPage() {
     <p className="eyebrow">Customer care</p><h1 className="store-serif mt-1 text-4xl md:text-5xl">Track your order</h1>
     <div className="mt-7 grid items-start gap-5 lg:grid-cols-2">
       <form onSubmit={submit} className="surface grid gap-4 p-6">
-        <p className="text-sm text-[#6e6961]">Enter the order number and email used at checkout.</p>
+        <p className="text-sm text-[#536557]">Enter the order number and email used at checkout.</p>
         <label className="field-label">Order number<input required name="orderNumber" placeholder="BGT-…" className="field"/></label>
         <label className="field-label">Email address<input required type="email" name="email" autoComplete="email" className="field"/></label>
         <button disabled={busy} className="store-btn gold"><Search size={17}/> {busy ? "Searching…" : "Track order"}</button>
@@ -45,7 +45,7 @@ export default function TrackOrderPage() {
         <p className="eyebrow mt-4">{order.demo ? "Demo order" : "Order status"}</p>
         <h2 className="store-serif mt-1 text-3xl">{order.status}</h2>
         <p className="mt-3 break-all text-sm">{order.orderNumber}</p>
-        <p className="mt-1 text-sm text-[#6e6961]">{new Date(order.createdAt).toLocaleDateString("en-IN")} · {money(Number(order.total))}</p>
+        <p className="mt-1 text-sm text-[#536557]">{new Date(order.createdAt).toLocaleDateString("en-IN")} · {money(Number(order.total))}</p>
       </section>}
     </div>
   </main></StoreFrame>;

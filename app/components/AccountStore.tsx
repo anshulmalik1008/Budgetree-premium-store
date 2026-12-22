@@ -79,7 +79,7 @@ export default function AccountStore({ ordersOnly = false }: { ordersOnly?: bool
       {!ordersOnly && <section className="surface p-6">
         {!configured ? <p className="notice">Customer accounts require a configured database. Demo orders remain available on this device.</p> : user ? <>
           <UserRound size={28} className="text-[#98743b]"/><h2 className="store-serif mt-3 text-3xl">{user.name}</h2>
-          <p className="mt-1 text-sm text-[#6e6961]">{user.email}</p>
+          <p className="mt-1 text-sm text-[#536557]">{user.email}</p>
           <button type="button" disabled={busy} onClick={logout} className="store-btn outline mt-5"><LogOut size={16}/> Sign out</button>
         </> : <>
           <div className="mb-5 flex gap-2 rounded-xl bg-[#eee7da] p-1">
@@ -96,9 +96,9 @@ export default function AccountStore({ ordersOnly = false }: { ordersOnly?: bool
       </section>}
       <section className="surface p-6">
         <h2 className="store-serif text-2xl">Order history</h2>
-        {!allOrders.length ? <p className="mt-4 text-sm text-[#6e6961]">{user ? "Your orders will appear here." : "Sign in to view your orders, or track an order using its number and email."}</p> :
+        {!allOrders.length ? <p className="mt-4 text-sm text-[#536557]">{user ? "Your orders will appear here." : "Sign in to view your orders, or track an order using its number and email."}</p> :
           <div className="mt-3 divide-y divide-[#e5dfd4]">{allOrders.map(o => <div key={o.orderNumber} className="flex flex-wrap justify-between gap-2 py-4">
-            <div><p className="break-all text-sm font-semibold">{o.orderNumber}</p><p className="mt-1 text-xs text-[#6e6961]">{new Date(o.createdAt).toLocaleDateString("en-IN")} · {o.status}</p></div>
+            <div><p className="break-all text-sm font-semibold">{o.orderNumber}</p><p className="mt-1 text-xs text-[#536557]">{new Date(o.createdAt).toLocaleDateString("en-IN")} · {o.status}</p></div>
             <span className="font-bold">{money(Number(o.total))}</span>
           </div>)}</div>}
         <div className="mt-4 flex flex-wrap gap-3"><Link href="/track-order" className="store-btn outline">Track an order</Link>

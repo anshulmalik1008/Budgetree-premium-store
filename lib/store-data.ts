@@ -9,10 +9,10 @@ function mapProduct(p: DatabaseProduct): StoreProduct {
   const finalPrice = sale > 0 && sale < price ? sale : price;
   const category = p.category?.name ?? "Uncategorized";
   return {
-    id: String(p.id), name: p.name, brand: p.brandName ?? "Budgetree Select",
+    id: String(p.id), name: p.name, brand: p.brandName ?? "Aryavart Farms",
     category, categorySlug: p.category?.slug ?? "uncategorized",
     price: finalPrice, mrp: Math.max(Number(p.mrp ?? price), price),
-    stock: p.stock, description: p.description ?? "A thoughtfully selected product from Budgetree Premium Store.",
+    stock: p.stock, description: p.description ?? "A thoughtfully selected product from Aryavart Farms.",
     images: p.images.map(i => i.url).filter(Boolean), demo: false,
   };
 }

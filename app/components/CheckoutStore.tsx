@@ -43,7 +43,7 @@ export default function CheckoutStore() {
     }
   }
   return <StoreFrame><main className="store-wrap py-8 md:py-12">
-    <Link href="/cart" className="mb-5 inline-flex items-center gap-2 text-sm text-[#785725]"><ArrowLeft size={16}/> Back to bag</Link>
+    <Link href="/cart" className="mb-5 inline-flex items-center gap-2 text-sm text-[#176b32]"><ArrowLeft size={16}/> Back to bag</Link>
     <p className="eyebrow">Secure checkout</p><h1 className="store-serif mt-1 text-4xl md:text-5xl">Delivery details</h1>
     <div className="mt-7">
       {!ready ? <p>Loading checkout…</p> : !cart.length ? <EmptyState title="Your bag is empty" detail="Add a product before checking out."/> :
@@ -59,7 +59,7 @@ export default function CheckoutStore() {
             <label className="field-label">State<input required name="state" autoComplete="address-level1" className="field" maxLength={100}/></label>
             <div className="rounded-xl border border-[#e1d7c5] bg-[#f5eee1] p-4 md:col-span-2">
               <p className="flex items-center gap-2 font-semibold"><LockKeyhole size={17}/> Cash on delivery</p>
-              <p className="mt-1 text-xs text-[#6e6961]">{demo ? "Simulated payment method for preview." : "Pay when your order is delivered."}</p>
+              <p className="mt-1 text-xs text-[#536557]">{demo ? "Simulated payment method for preview." : "Pay when your order is delivered."}</p>
             </div>
             {error && <p role="alert" className="notice md:col-span-2">{error}</p>}
             <button type="submit" disabled={busy} className="store-btn gold md:col-span-2">{busy ? "Placing order…" : demo ? "Place demo order" : "Place order"} <ArrowRight size={17}/></button>
@@ -69,7 +69,7 @@ export default function CheckoutStore() {
             <div className="mt-4 divide-y divide-[#e5dfd4]">
               {cart.map(({ product, quantity }) => <div key={product.id} className="flex items-center gap-3 py-3">
                 <div className="h-14 w-14 shrink-0 overflow-hidden rounded-lg"><ProductImage src={product.images[0]} alt="" className="h-full w-full object-cover"/></div>
-                <div className="min-w-0 flex-1"><p className="text-sm font-semibold">{product.name}</p><p className="text-xs text-[#6e6961]">Qty {quantity}</p></div>
+                <div className="min-w-0 flex-1"><p className="text-sm font-semibold">{product.name}</p><p className="text-xs text-[#536557]">Qty {quantity}</p></div>
                 <span className="text-sm font-semibold">{money(product.price * quantity)}</span>
               </div>)}
             </div>

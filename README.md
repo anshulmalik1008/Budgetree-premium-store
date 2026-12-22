@@ -1,13 +1,13 @@
-# Budgetree Premium Store
+# Aryavart Farms Store
 
-A responsive premium storefront built with Next.js, React, Tailwind CSS and Prisma. The store includes a rotating campaign carousel, searchable and sortable collections, product details, wishlist, shopping bag, checkout, order tracking and customer accounts. Existing admin and external catalogue tools remain available under `/admin`.
+A responsive farm and herbal pantry storefront built with Next.js, React, Tailwind CSS and Prisma. The store includes a rotating short video campaign carousel, searchable and sortable collections, product details, wishlist, shopping bag, checkout, order tracking and customer accounts. Existing admin and external catalogue tools remain available under `/admin`.
 
 ## Run locally
 
 1. Install Node.js 20.19+ and run `npm ci`.
 2. Run `npm run dev` and open http://localhost:3000.
 
-Without a database the storefront uses clearly labelled sample products. Demo checkout and tracking work on the same browser and device. Demo orders are stored locally and never create payments or shipments. Wishlist and shopping bag are also stored on the current device.
+Without a database the storefront uses clearly labelled sample products. The supplied ghee, moringa and logo images are included. Additional packshots, banner clips and prices are illustrative previews. Demo checkout and tracking work on the same browser and device. Demo orders are stored locally and never create payments or shipments. Wishlist and shopping bag are also stored on the current device.
 
 ## Connect a PostgreSQL database
 
