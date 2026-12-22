@@ -1,7 +1,10 @@
+import { requireAdmin } from "@/lib/require-admin";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 
 export async function GET() {
+  const denied = await requireAdmin();
+  if (denied) return denied;
   try {
     const api = await prisma.externalApi.findFirst({
       orderBy: {
@@ -44,6 +47,8 @@ export async function GET() {
 }
 
 export async function POST(request: NextRequest) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
   try {
     const body = await request.json();
 
@@ -191,3 +196,4 @@ export async function POST(request: NextRequest) {
     );
   }
 }
+

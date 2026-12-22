@@ -1,10 +1,10 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { getCurrentUserId } from "@/lib/auth";
+import { getCurrentCustomerId } from "@/lib/customer-auth";
 
 export async function GET() {
   try {
-    const userId = await getCurrentUserId();
+    const userId = await getCurrentCustomerId();
 
     if (!userId) {
       return NextResponse.json(
@@ -110,3 +110,4 @@ export async function GET() {
     );
   }
 }
+

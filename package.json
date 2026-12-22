@@ -8,7 +8,8 @@
     "start": "next start",
     "create-admin": "tsx scripts/create-admin.ts",
     "lint": "eslint",
-    "postinstall": "prisma generate"
+    "postinstall": "prisma generate",
+    "test": "node --import tsx --test tests/*.test.ts"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.0",

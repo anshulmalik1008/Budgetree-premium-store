@@ -17,11 +17,11 @@ export async function POST(request: NextRequest) {
       .trim()
       .toLowerCase();
 
-    if (!orderNumber) {
+    if (!orderNumber || !email) {
       return NextResponse.json(
         {
           success: false,
-          message: "Order number is required",
+          message: "Order number and email are required",
         },
         { status: 400 }
       );

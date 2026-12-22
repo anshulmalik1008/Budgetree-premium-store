@@ -10,6 +10,7 @@ export async function GET() {
       return NextResponse.json({
         success: true,
         authenticated: false,
+        configured: Boolean(process.env.DATABASE_URL && process.env.AUTH_SECRET),
         user: null,
       });
     }
@@ -56,3 +57,4 @@ export async function GET() {
     );
   }
 }
+

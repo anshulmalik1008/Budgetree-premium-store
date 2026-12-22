@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/require-admin";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 
@@ -88,6 +89,8 @@ export async function GET(
   _request: NextRequest,
   context: RouteContext
 ) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
   try {
     const { id } = await context.params;
 
@@ -158,6 +161,8 @@ export async function PUT(
   request: NextRequest,
   context: RouteContext
 ) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
   try {
     const { id } = await context.params;
 
@@ -426,6 +431,8 @@ export async function DELETE(
   _request: NextRequest,
   context: RouteContext
 ) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
   try {
     const { id } = await context.params;
 
@@ -484,3 +491,4 @@ export async function DELETE(
     );
   }
 }
+

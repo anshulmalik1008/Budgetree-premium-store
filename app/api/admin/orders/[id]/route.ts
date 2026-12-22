@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/require-admin";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 
@@ -12,6 +13,8 @@ export async function GET(
   _request: NextRequest,
   { params }: Params
 ) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
   try {
     const { id } = await params;
     const orderId = Number(id);
@@ -98,6 +101,8 @@ export async function PUT(
   request: NextRequest,
   { params }: Params
 ) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
   try {
     const { id } = await params;
     const orderId = Number(id);
@@ -240,3 +245,4 @@ export async function PUT(
     );
   }
 }
+
